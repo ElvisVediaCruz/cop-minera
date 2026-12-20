@@ -1,0 +1,49 @@
+# Blueprint de Render: New > Blueprint > elija este repositorio.
+# El backend corre con el entorno nativo de Python de Render (sin Docker).
+# Las variables con "sync: false" se completan a mano en el panel de Render (son secretas).
+services:
+  - type: web
+    name: cop-minera-api
+    runtime: python
+    plan: free
+    region: oregon
+    rootDir: backend
+    # La última línea solo avisa en el registro si faltara Pango (los PDF no funcionarían);
+    # no detiene el despliegue.
+    buildCommand: >-
+      pip install --upgrade pip &&
+      pip install -r requirements.txt &&
+      (python -c "import weasyprint; print('WeasyPrint OK')" || echo "AVISO: WeasyPrint no encuentra Pango; los reportes PDF no funcionaran")
+    startCommand: gunicorn -c gunicorn.conf.py run:app
+    healthCheckPath: /api/v1/salud
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: MONGO_URI
+        sync: false
+      - key: MONGO_DB
+        value: cop_minera
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: JWT_ACCESS_MINUTOS
+        value: "30"
+      - key: JWT_REFRESH_HORAS
+        value: "8"
+      # URL de Vercel, sin barra final. Varias se separan con coma.
+      - key: CORS_ORIGINS
+        sync: false
+      - key: INICIAR_TAREAS
+        value: "1"
+      - key: ALMACENAMIENTO
+        value: r2
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_BUCKET
+        value: cop-minera-archivos
+      - key: TZ
+        value: America/La_Paz

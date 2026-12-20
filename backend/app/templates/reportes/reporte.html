@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>{{ reporte.titulo }}</title>
+<style>
+  @page {
+    size: A4;
+    margin: 18mm 14mm 18mm 14mm;
+    @bottom-left { content: "Generado por {{ generado_por }} el {{ generado_en }}"; font-size: 8pt; color: #595959; }
+    @bottom-right { content: "Página " counter(page) " de " counter(pages); font-size: 8pt; color: #595959; }
+  }
+  body { font-family: "DejaVu Sans", sans-serif; font-size: 9pt; color: #1f1f1f; }
+  header { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid #1677ff; padding-bottom: 8px; margin-bottom: 12px; }
+  .logo { width: 34px; height: 34px; border-radius: 6px; background: #1677ff; color: #fff; font-weight: bold;
+          font-size: 18pt; text-align: center; line-height: 34px; }
+  .coop { font-size: 11pt; font-weight: bold; }
+  .sub { color: #595959; font-size: 8.5pt; }
+  h1 { font-size: 15pt; margin: 0 0 2px; }
+  h2 { font-size: 11pt; margin: 16px 0 6px; }
+  .resumen { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+  .dato { border: 1px solid #e8e8e8; border-radius: 4px; padding: 6px 10px; min-width: 90px; }
+  .dato span { display: block; color: #595959; font-size: 7.5pt; }
+  .dato strong { font-size: 10.5pt; }
+  table { width: 100%; border-collapse: collapse; }
+  th { background: #f5f5f5; text-align: left; font-weight: bold; padding: 5px 6px; border-bottom: 1px solid #d9d9d9; }
+  td { padding: 4px 6px; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+  tr { page-break-inside: avoid; }
+  .derecha { text-align: right; }
+  tfoot td { font-weight: bold; border-top: 1px solid #bfbfbf; background: #fafafa; }
+  .nota { color: #595959; font-size: 8pt; margin-top: 4px; }
+  .vacio { color: #595959; font-style: italic; padding: 6px 0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">A</div>
+  <div>
+    <div class="coop">Cooperativa minera El Azulejo R.L.</div>
+    <div class="sub">Sistema de gestión</div>
+  </div>
+</header>
+
+<h1>{{ reporte.titulo }}</h1>
+<div class="sub">Del {{ desde }} al {{ hasta }}</div>
+
+{% if reporte.resumen %}
+<div class="resumen">
+  {% for etiqueta, valor in reporte.resumen %}
+  <div class="dato"><span>{{ etiqueta }}</span><strong>{{ valor }}</strong></div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% for seccion in reporte.secciones %}
+<h2>{{ seccion.titulo }}</h2>
+{% if seccion.filas %}
+<table>
+  <thead><tr>{% for c in seccion.columnas %}<th class="{{ 'derecha' if loop.index0 in seccion.derecha }}">{{ c }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for fila in seccion.filas %}
+    <tr>{% for valor in fila %}<td class="{{ 'derecha' if loop.index0 in seccion.derecha }}">{{ valor }}</td>{% endfor %}</tr>
+  {% endfor %}
+  </tbody>
+  {% if seccion.totales %}
+  <tfoot><tr>{% for valor in seccion.totales %}<td class="{{ 'derecha' if loop.index0 in seccion.derecha }}">{{ valor }}</td>{% endfor %}</tr></tfoot>
+  {% endif %}
+</table>
+{% else %}
+<div class="vacio">Sin registros en este rango.</div>
+{% endif %}
+{% if seccion.nota %}<div class="nota">{{ seccion.nota }}</div>{% endif %}
+{% endfor %}
+
+{% if not reporte.secciones %}<div class="vacio">Sin registros en este rango.</div>{% endif %}
+</body>
+</html>

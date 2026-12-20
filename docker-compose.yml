@@ -1,0 +1,28 @@
+services:
+  # La base de datos está en MongoDB Atlas (MONGO_URI en .env).
+  backend:
+    build: ./backend
+    env_file: .env
+    environment:
+      ARCHIVOS_DIR: /data/archivos
+      INICIAR_TAREAS: "1"
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./backend:/app
+      - archivos_data:/data/archivos
+
+  frontend:
+    build: ./frontend
+    environment:
+      VITE_API_PROXY: http://backend:5000
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+
+volumes:
+  archivos_data:
