@@ -86,14 +86,25 @@ final**: `https://cop-minera.vercel.app`. Render se reinicia solo.
 
 ## 6. Crear el presidente
 
-El *Shell* de Render no está disponible en el plan gratuito. Como su PC y Render usan la misma
-base de Atlas, créelo desde su PC:
+El *Shell* de Render no está disponible en el plan gratuito, así que el backend crea el
+presidente al arrancar si encuentra estas variables:
 
-```bash
-docker compose exec backend flask --app run crear-presidente
-```
+1. En Render > *Environment* agregue:
 
-Después ingrese en la dirección de Vercel con el usuario `presidente`.
+   | Variable | Valor |
+   | --- | --- |
+   | `PRESIDENTE_USUARIO` | `presidente` (u otro nombre) |
+   | `PRESIDENTE_PASSWORD` | La contraseña, mínimo 8 caracteres |
+   | `PRESIDENTE_NOMBRES` | Nombres del presidente |
+   | `PRESIDENTE_APELLIDOS` | Apellidos del presidente |
+   | `PRESIDENTE_CI` | CI del presidente |
+
+2. *Save Changes*. Render se reinicia; en *Logs* debe aparecer
+   `PRESIDENTE: cuenta «presidente» creada`.
+3. Ingrese en la dirección del frontend con ese usuario y contraseña.
+4. **Borre las cinco variables `PRESIDENTE_*`** de Render. Si ya existe un presidente, el
+   backend no cambia nada aunque las variables sigan puestas, pero la contraseña no debe
+   quedar guardada en el panel.
 
 ---
 

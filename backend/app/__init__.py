@@ -1,6 +1,6 @@
 from flask import Flask, jsonify
 
-from .cli import registrar_comandos
+from .cli import crear_presidente_desde_entorno, registrar_comandos
 from .config import Config
 from .configuracion import asegurar_configuracion
 from .db import crear_indices
@@ -51,6 +51,7 @@ def create_app(config_class=Config, mongo_client=None):
     db = app.extensions["mongo_db"]
     crear_indices(db)
     asegurar_configuracion(db)
+    crear_presidente_desde_entorno(app)
 
     from .tareas import iniciar
     iniciar(app)

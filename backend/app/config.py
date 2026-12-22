@@ -36,6 +36,14 @@ class Config:
     MAX_ARCHIVO_BYTES = 10 * 1024 * 1024
     MAX_CONTENT_LENGTH = 11 * 1024 * 1024
 
+    # Cuenta inicial del presidente, creada al arrancar si no existe (ver app/cli.py).
+    # Se usan una sola vez y luego se borran del servidor.
+    PRESIDENTE_USUARIO = os.getenv("PRESIDENTE_USUARIO")
+    PRESIDENTE_PASSWORD = os.getenv("PRESIDENTE_PASSWORD")
+    PRESIDENTE_NOMBRES = os.getenv("PRESIDENTE_NOMBRES")
+    PRESIDENTE_APELLIDOS = os.getenv("PRESIDENTE_APELLIDOS")
+    PRESIDENTE_CI = os.getenv("PRESIDENTE_CI")
+
 
 class TestConfig(Config):
     TESTING = True
@@ -45,3 +53,6 @@ class TestConfig(Config):
     USAR_TRANSACCIONES = False
     # Las pruebas nunca escriben en R2, aunque el .env lo tenga activado.
     ALMACENAMIENTO = "local"
+    # Las pruebas crean sus propias cuentas.
+    PRESIDENTE_USUARIO = None
+    PRESIDENTE_PASSWORD = None
